@@ -133,6 +133,9 @@ save_run_data <- function(run_name, output_path = "outputs", curr_name = "curren
         get_git_summary(),
         file.path(run_path, "git_summary.tsv"))
     write_tsv(
+        list_upstream(),
+        file.path(run_path, "upstream_data.tsv"))
+    write_tsv(
         get_target_report(),
         file.path(run_path, "run_report.tsv"))
 }
@@ -216,4 +219,31 @@ get_git_summary <- function() {
         git_summary <- git_summary %>% mutate(uncommitted)
     }
     return(git_summary %>% tidyr::pivot_longer(tidyselect::everything()))
+}
+
+
+#' List upstream targets
+#'
+#' List upstream targets and run_names as fetched.
+#'
+#' @name list_upstream
+#' @export
+list_upstream <- function(targets_exp = "_fn$") {
+    path_exp <- "^(.+?)(\\/outputs)?\\/(\\d{4}-\\d{2}-\\d{2})\\/(.+)\\.(.+)$"
+    provenance <-
+        targets::tar_meta(targets_only = TRUE) |>
+        dplyr::filter(grepl(targets_exp, name)) |>
+        dplyr::transmute(
+            name,
+            content =
+                name |>
+                purrr::map(targets::tar_read_raw) |>
+                purrr::map(as.character) |>
+                unlist(),
+            upstream_project = stringr::str_extract(content, path_exp, group = 1),
+            upstream_run_name = stringr::str_extract(content, path_exp, group = 3),
+            upstream_target = stringr::str_extract(content, path_exp, group = 4),
+            fetched_time = time) |>
+        dplyr::arrange(dplyr::desc(fetched_time))
+    return(provenance)
 }
