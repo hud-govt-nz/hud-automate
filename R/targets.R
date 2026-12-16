@@ -6,17 +6,29 @@
 #' @param project_name Project name
 #' @param upload_targets Vector of name-strings for targets that should be uploaded
 #' @param container_url Azure container URL
+#' @param post_run Optional function to run after the main targets run
 #' @param maintainers List of maintainers to ping
 #' @export
-run <- function(project_name, upload_targets, container_url, maintainers) {
+run <- function(project_name, upload_targets, container_url, post_run = NULL, maintainers = c()) {
     # Make run_name available
     targets::tar_make(run_name)
     run_name <- targets::tar_read(run_name)
 
     # Run and store
-    hud.automate::run_targets(run_name, project_name, ping = maintainers)
-    hud.automate::save_run_data(run_name)
-    hud.automate::store_run_data(run_name, project_name, container_url, upload_targets)
+    tryCatch({
+        hud.automate::run_targets(run_name)
+        if (class(post_run) == "function") {
+            post_run()
+        }
+        hud.automate::save_run_data(run_name)
+        hud.automate::store_run_data(run_name, project_name, container_url, upload_targets)
+        send_run_report(run_name, project_name, maintainers)
+        message("\033[1;32mRun '", run_name, "' finished.\033[0m")
+    }, error = function(e) {
+        message("\033[1;31mRun '", run_name, "' crashed!\033[0m")
+        send_run_report(run_name, project_name, maintainers, e[[1]])
+        stop(e)
+    })
     message("\033[32;1mFinished.\033[0m")
 }
 
@@ -28,9 +40,8 @@ run <- function(project_name, upload_targets, container_url, maintainers) {
 #' @name run_targets
 #' @param run_name Run name
 #' @param project_name Project name
-#' @param ping Ping users in this message using their emails (case sensitive) as identifiers
 #' @export
-run_targets <- function(run_name, project_name, ping = c()) {
+run_targets <- function(run_name) {
     # Check code status
     uncommitted <- gert::git_status()
     if (nrow(uncommitted) > 0) {
@@ -50,17 +61,9 @@ run_targets <- function(run_name, project_name, ping = c()) {
             message("\033[33mResuming run '", run_name, "'...\033[0m")
         }
         message(nrow(pending), " out of ", nrow(sitrep), " tasks pending...")
-    }
-    # Run and report
-    tryCatch({
         targets::tar_make()
-        send_run_report(run_name, project_name, ping)
-        message("\033[1;32mRun '", run_name, "' finished.\033[0m")
-    }, error = function(e) {
-        message("\033[1;31mRun '", run_name, "' crashed!\033[0m")
-        send_run_report(run_name, project_name, ping, e[[1]])
-        stop(e)
-    })
+    }
+    message("\033[1;32mRun '", run_name, "' finished.\033[0m")
 }
 
 #' Send run report

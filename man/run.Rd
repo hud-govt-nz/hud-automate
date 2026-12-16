@@ -4,7 +4,13 @@
 \alias{run}
 \title{One-line run}
 \usage{
-run(project_name, upload_targets, container_url, maintainers)
+run(
+  project_name,
+  upload_targets,
+  container_url,
+  post_run = NULL,
+  maintainers = c()
+)
 }
 \arguments{
 \item{project_name}{Project name}
@@ -12,6 +18,8 @@ run(project_name, upload_targets, container_url, maintainers)
 \item{upload_targets}{Vector of name-strings for targets that should be uploaded}
 
 \item{container_url}{Azure container URL}
+
+\item{post_run}{Optional function to run after the main targets run}
 
 \item{maintainers}{List of maintainers to ping}
 }
