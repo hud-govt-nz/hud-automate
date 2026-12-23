@@ -21,9 +21,9 @@ validate_run_times <- function(targ_meta) {
 #' from stale databases).
 #' @name validate_db_sources
 #' @param targ_names Names of targets to check
-#' @param min_freshness Minimum freshness of database sources (default: 4 weeks)
+#' @param expected_freshness Expected recentness of database sources
 #' @export
-validate_db_sources <- function(targ_names, min_freshness = weeks(4)) {
+validate_db_sources <- function(targ_names, expected_freshness) {
     message("\033[32mValidating database sources...\033[0m")
     testthat::test_that("Database sources are up-to-date", {
         db_sources <- 
@@ -41,7 +41,7 @@ validate_db_sources <- function(targ_names, min_freshness = weeks(4)) {
         print(db_sources)
 
         expect_all_true(
-            db_sources$last_loaded > run_name - min_freshness) # Databases should be up-to-date at run time
+            db_sources$last_loaded > expected_freshness) # Databases should be up-to-date at run time
     })
 }
 

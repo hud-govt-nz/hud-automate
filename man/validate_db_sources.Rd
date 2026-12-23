@@ -4,12 +4,12 @@
 \alias{validate_db_sources}
 \title{Validate database sources}
 \usage{
-validate_db_sources(targ_names, min_freshness = weeks(4))
+validate_db_sources(targ_names, expected_freshness)
 }
 \arguments{
 \item{targ_names}{Names of targets to check}
 
-\item{min_freshness}{Minimum freshness of database sources (default: 4 weeks)}
+\item{expected_freshness}{Expected recentness of database sources}
 }
 \description{
 Check that database sources are up-to-date (i.e. that we are not pulling
