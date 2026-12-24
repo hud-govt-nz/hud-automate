@@ -61,7 +61,7 @@ validate_summaries <- function(targ_files, prev_run_name, curr_run_name = "curre
         "\033[32mValidating '{curr_run_name}' summaries against '{prev_run_name}'...\033[0m"))
 
     testthat::test_that("Summaries are consistent with previous run", {
-        map(targ_files, function(fn) {
+        for (fn in targ_files) {
             # Read files
             curr_df <-
                 file.path(curr_path, fn) |>
@@ -94,6 +94,6 @@ validate_summaries <- function(targ_files, prev_run_name, curr_run_name = "curre
 
             expect_all_true(
                 abs(diff_df$change) < diff_threshold) # Changes should be less than threshold
-        })
+        }
     })
 }
